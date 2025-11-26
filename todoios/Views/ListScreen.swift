@@ -10,36 +10,34 @@ import SwiftData
 
 struct ListScreen: View {
     @EnvironmentObject var appRouter: AppRouter
-    
-    @StateObject var viewModel = ListViewModel(
-        with: TodoDataSource(
-            container: AppContextManager.shared.container,
-            context: AppContextManager.shared.context
-        )
-    )
+    @ObservedObject var store: TodoStore
     
     var body: some View {
         VStack {
             List {
-                ForEach(viewModel.todos) { todo in
+                ForEach(store.state.todos) { todo in
                     HStack {
                         Text(todo.title)
                         Spacer()
                         Button {
-                            viewModel.toggleTodo(todo)
+                            store.send(.toggle(todo: todo))
                         } label: {
                             Image(systemName: todo.isCompleted ? "checkmark.circle" : "circle")
                         }.foregroundColor(todo.isCompleted ? .green : .gray)
                             
                     }
                 }
-                .onDelete(perform: viewModel.delete)
+                .onDelete(perform: { offsets in
+                    offsets.forEach { idx in
+                        store.send(.delete(todo: store.state.todos[idx]))
+                    }
+                })
             }
             .refreshable {
-                viewModel.loadTodos()
+                store.send(.load)
             }
             .overlay {
-                if viewModel.todos.isEmpty {
+                if store.state.todos.isEmpty {
                     ContentUnavailableView {
                         Label("Empty Todo List",systemImage: "tray.fill")
                     } description: {
@@ -55,7 +53,7 @@ struct ListScreen: View {
             }
         }
         .toolbar {
-            if !viewModel.todos.isEmpty {
+            if !store.state.todos.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(action: {
                         appRouter.push(to: .add)
@@ -66,11 +64,15 @@ struct ListScreen: View {
             }
         }
         .onAppear {
-        viewModel.loadTodos()
+            store.send(.load)
         }
     }
 }
 
 #Preview {
-    ListScreen()
+    let store = TodoStore(dataSource: TodoDataSource(
+        container: AppContextManager.shared.container,
+        context: AppContextManager.shared.context
+    ))
+    ListScreen(store: store).environmentObject(AppRouter())
 }

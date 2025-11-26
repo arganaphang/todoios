@@ -23,15 +23,20 @@ struct todoiosApp: App {
 struct MainApp: View {
     @EnvironmentObject var appRouter: AppRouter
     
+    let todoStore = TodoStore(dataSource: TodoDataSource(
+        container: AppContextManager.shared.container,
+        context: AppContextManager.shared.context
+    ))
+    
     var body: some View {
         NavigationStack(path: $appRouter.path) {
-            ListScreen()
+            ListScreen(store: todoStore)
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case .add:
-                        AddScreen()
+                        AddScreen(store: todoStore)
                     case .list:
-                        ListScreen()
+                        ListScreen(store: todoStore)
                     }
                 }
         }

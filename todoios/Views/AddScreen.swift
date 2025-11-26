@@ -9,27 +9,29 @@ import SwiftData
 
 struct AddScreen: View {
     @EnvironmentObject var appRouter: AppRouter
-
-    @StateObject var viewModel = AddViewModel(
-        with: TodoDataSource(
-            container: AppContextManager.shared.container,
-            context: AppContextManager.shared.context
-        )
-    )
+    
+    @ObservedObject var store: TodoStore
+    @State var title = ""
+    @State var isCompleted = false
     
     var body: some View {
         Form {
             Section {
                 TextField(
                     "Title",
-                    text: $viewModel.title
+                    text: $title
                 )
-                Toggle("Completed", isOn: $viewModel.isCompleted)
+                Toggle("Completed", isOn: $isCompleted)
             }
             Button("Save") {
-                viewModel.add() {
-                    appRouter.back()
-                }
+                store.send(
+                    .add(
+                        todo: Todo(title: title, isCompleted: isCompleted, createdAt: .now)
+                    )
+                )
+                title = ""
+                isCompleted = false
+                appRouter.back()
             }
         }
         
@@ -37,5 +39,9 @@ struct AddScreen: View {
 }
 
 #Preview {
-    AddScreen()
+    let store = TodoStore(dataSource: TodoDataSource(
+        container: AppContextManager.shared.container,
+        context: AppContextManager.shared.context
+    ))
+    AddScreen(store: store).environmentObject(AppRouter())
 }

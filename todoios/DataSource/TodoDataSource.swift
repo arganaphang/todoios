@@ -2,8 +2,9 @@
 //  TodoDataSource.swift
 //  todoios
 //
-//  Created by arga on 22/11/25.
+//  Created by arga on 26/11/25.
 //
+
 import Foundation
 import SwiftData
 
@@ -33,7 +34,7 @@ extension TodoDataSource {
         try? self.container?.mainContext.save()
     }
     
-    func loadTodos() -> [Todo] {
+    func load() -> [Todo] {
         let descriptor = FetchDescriptor<Todo>(sortBy: [SortDescriptor(\.createdAt, order: .forward)])
         let todosFetch = try? self.container?.mainContext.fetch(descriptor)
         return todosFetch ?? []

@@ -9,6 +9,7 @@ import Foundation
 
 @Model
 class Todo {
+    @Attribute(.unique) var id: UUID = UUID()
     var title: String
     var isCompleted: Bool
     var createdAt: Date
